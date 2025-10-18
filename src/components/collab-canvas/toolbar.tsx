@@ -50,7 +50,7 @@ export default function Toolbar({ drawingOptions, setDrawingOptions, onClearCanv
   const HIGHLIGHTER_COLORS = ['#fef08a', '#c4b5fd', '#bfdbfe', '#a7f3d0', '#fed7aa', '#f5d0fe', '#a5f3fc'];
 
   return (
-    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30">
+    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50">
       <TooltipProvider>
       <div className="flex items-center gap-2 p-2 rounded-lg bg-card border shadow-lg">
           {/* Drawing Tools Group */}
@@ -133,39 +133,53 @@ export default function Toolbar({ drawingOptions, setDrawingOptions, onClearCanv
               <PopoverTrigger asChild>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" onClick={() => handleToolChange(Tool.Rectangle)} className={tool === Tool.Rectangle ? 'bg-accent' : ''}>
+                    <Button variant="ghost" size="icon" onClick={() => handleToolChange(Tool.Rectangle)} className={tool === Tool.Rectangle || tool === Tool.Circle || tool === Tool.Diamond ? 'bg-accent' : ''}>
                       <RectangleHorizontal />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>Rectangle</TooltipContent>
+                  <TooltipContent>Shapes</TooltipContent>
                 </Tooltip>
               </PopoverTrigger>
                <PopoverContent side="top" className="w-64 p-4">
                 <h4 className="text-sm font-medium mb-2">Shape Options</h4>
+                 <div className="flex items-center gap-1 mb-4">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button variant="ghost" size="icon" onClick={() => handleToolChange(Tool.Rectangle)} className={tool === Tool.Rectangle ? 'bg-accent' : ''}>
+                          <RectangleHorizontal />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Rectangle</TooltipContent>
+                    </Tooltip>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button variant="ghost" size="icon" onClick={() => handleToolChange(Tool.Circle)} className={tool === Tool.Circle ? 'bg-accent' : ''}>
+                          <Circle />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Circle</TooltipContent>
+                    </Tooltip>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button variant="ghost" size="icon" onClick={() => handleToolChange(Tool.Diamond)} className={tool === Tool.Diamond ? 'bg-accent' : ''}>
+                          <Diamond />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Diamond</TooltipContent>
+                    </Tooltip>
+                  </div>
                 <div className="space-y-4">
                   <div>
                     <label className="text-xs text-muted-foreground">Color</label>
                     <ColorPicker color={color} onChange={handleColorChange} presets={COLORS} />
                   </div>
+                  <div>
+                    <label className="text-xs text-muted-foreground">Stroke Width ({size}px)</label>
+                    <Slider value={[size]} onValueChange={handleSizeChange} min={1} max={50} step={1} />
+                  </div>
                 </div>
               </PopoverContent>
             </Popover>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" onClick={() => handleToolChange(Tool.Circle)} className={tool === Tool.Circle ? 'bg-accent' : ''}>
-                  <Circle />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Circle</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" onClick={() => handleToolChange(Tool.Diamond)} className={tool === Tool.Diamond ? 'bg-accent' : ''}>
-                  <Diamond />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Diamond</TooltipContent>
-            </Tooltip>
           </div>
           
           <Separator orientation="vertical" className="h-6" />
@@ -220,3 +234,5 @@ export default function Toolbar({ drawingOptions, setDrawingOptions, onClearCanv
     </div>
   );
 }
+
+    

@@ -28,7 +28,7 @@ export default function Home() {
   }
 
   return (
-    <div className="h-dvh flex flex-col">
+    <div className="h-dvh flex flex-col overflow-hidden">
       <AppHeader />
       <div className="flex-1 relative">
         <Canvas

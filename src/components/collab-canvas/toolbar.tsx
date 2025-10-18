@@ -10,12 +10,7 @@ import {
   Diamond,
   Upload,
   Sparkles,
-  Download,
-  FolderSync,
-  HelpCircle,
   Trash2,
-  MessageSquare,
-  Video
 } from 'lucide-react';
 import TemplateGenerator from './template-generator';
 import { Popover, PopoverTrigger, PopoverContent } from '../ui/popover';
@@ -105,7 +100,7 @@ export default function Toolbar({ drawingOptions, setDrawingOptions, onClearCanv
                     <ColorPicker color={color} onChange={handleColorChange} presets={HIGHLIGHTER_COLORS} />
                   </div>
                   <div>
-                    <label className="text-xs text-muted-foreground">Brush Size ({size}px)</label>
+                    <label className="text-xs textmuted-foreground">Brush Size ({size}px)</label>
                     <Slider value={[size]} onValueChange={handleSizeChange} min={10} max={50} step={1} />
                   </div>
                 </div>
@@ -203,12 +198,6 @@ export default function Toolbar({ drawingOptions, setDrawingOptions, onClearCanv
               </TooltipTrigger>
               <TooltipContent>Clear Canvas</TooltipContent>
             </Tooltip>
-          </div>
-
-          <Separator orientation="vertical" className="h-6" />
-
-           {/* Canvas/Communication Group */}
-           <div className="flex items-center gap-1">
              <Popover>
                 <PopoverTrigger asChild>
                   <Tooltip>
@@ -225,23 +214,7 @@ export default function Toolbar({ drawingOptions, setDrawingOptions, onClearCanv
                   <ColorPicker color={canvasColor} onChange={handleCanvasColorChange} presets={['hsl(0 0% 100%)', 'hsl(240 6% 10%)', '#F3E5F5', '#E3F2FD', '#E8F5E9']} />
                 </PopoverContent>
               </Popover>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon">
-                    <MessageSquare />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Chat</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon">
-                    <Video />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Video Call</TooltipContent>
-              </Tooltip>
-           </div>
+          </div>
       </div>
     </TooltipProvider>
     </div>

@@ -5,11 +5,12 @@ import { useState } from "react";
 import AppHeader from "@/components/collab-canvas/header";
 import Toolbar from "@/components/collab-canvas/toolbar";
 import Canvas from "@/components/collab-canvas/canvas";
-import type { CanvasPath } from "@/types";
+import type { CanvasPath, CanvasItem } from "@/types";
 import { Tool, type DrawingOptions } from "@/types";
 
 export default function Home() {
   const [paths, setPaths] = useState<CanvasPath[]>([]);
+  const [items, setItems] = useState<CanvasItem[]>([]);
   const [drawingOptions, setDrawingOptions] = useState<DrawingOptions>({
     tool: Tool.Pen,
     color: "#000000",
@@ -23,6 +24,7 @@ export default function Home() {
   
   const onClearCanvas = () => {
     setPaths([]);
+    setItems([]);
   }
 
   return (
@@ -31,6 +33,7 @@ export default function Home() {
       <div className="flex-1 relative">
         <Canvas 
           paths={paths} 
+          items={items}
           drawingOptions={drawingOptions} 
           onAddPath={onAddPath} 
         />

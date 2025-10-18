@@ -1,4 +1,5 @@
 
+
 export type CanvasItem = {
   id: string;
   type: "sticky-note" | "template";

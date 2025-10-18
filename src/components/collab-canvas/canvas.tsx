@@ -2,20 +2,28 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import type { CanvasPath } from "@/types";
+import type { CanvasPath, CanvasItem } from "@/types";
 import { Tool, type DrawingOptions } from "@/types";
+
+type Point = { x: number; y: number };
 
 type CanvasProps = {
   paths: CanvasPath[];
+  items: CanvasItem[];
   drawingOptions: DrawingOptions;
   onAddPath: (newPath: CanvasPath) => void;
 };
 
-export default function Canvas({ paths, drawingOptions, onAddPath }: CanvasProps) {
+export default function Canvas({ paths, items, drawingOptions, onAddPath }: CanvasProps) {
   const [isClient, setIsClient] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawing = useRef(false);
-  const currentPath = useRef<number[]>([]);
+  const currentPath = useRef<Point[]>([]);
+
+  const [pan, setPan] = useState<Point>({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const isPanning = useRef(false);
+  const panStart = useRef<Point>({ x: 0, y: 0 });
   
   useEffect(() => {
     setIsClient(true);
@@ -36,60 +44,100 @@ export default function Canvas({ paths, drawingOptions, onAddPath }: CanvasProps
     }
   }
 
-  const getCoords = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+  const getCanvasCoords = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement> | MouseEvent) => {
     const canvas = canvasRef.current;
-    if (!canvas) return { offsetX: 0, offsetY: 0 };
+    if (!canvas) return { x: 0, y: 0 };
 
     const rect = canvas.getBoundingClientRect();
+    let clientX, clientY;
+
     if ('touches' in e) {
-      if (e.touches.length === 0) return { offsetX: 0, offsetY: 0 };
-      return {
-        offsetX: e.touches[0].clientX - rect.left,
-        offsetY: e.touches[0].clientY - rect.top,
-      };
+      if (e.touches.length === 0) return { x: 0, y: 0 };
+      clientX = e.touches[0].clientX;
+      clientY = e.touches[0].clientY;
     } else {
-      return {
-        offsetX: e.clientX - rect.left,
-        offsetY: e.clientY - rect.top,
-      };
+      clientX = e.clientX;
+      clientY = e.clientY;
     }
+
+    const x = (clientX - rect.left - pan.x) / zoom;
+    const y = (clientY - rect.top - pan.y) / zoom;
+    return { x, y };
+  };
+
+  const handleWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
+    e.preventDefault();
+    const { deltaY } = e;
+    const zoomFactor = 0.1;
+    const newZoom = Math.max(0.1, Math.min(10, zoom - deltaY * zoomFactor * 0.01));
+    
+    const rect = canvasRef.current!.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+
+    const mouseXInCanvas = (mouseX - pan.x) / zoom;
+    const mouseYInCanvas = (mouseY - pan.y) / zoom;
+
+    const newPanX = mouseX - mouseXInCanvas * newZoom;
+    const newPanY = mouseY - mouseYInCanvas * newZoom;
+    
+    setZoom(newZoom);
+    setPan({x: newPanX, y: newPanY});
   };
 
   const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
     e.preventDefault();
+    if(e.nativeEvent instanceof MouseEvent && e.nativeEvent.button === 1) { // Middle mouse for panning
+        isPanning.current = true;
+        panStart.current = { x: e.nativeEvent.clientX - pan.x, y: e.nativeEvent.clientY - pan.y };
+        return;
+    }
+    
     isDrawing.current = true;
-    const { offsetX, offsetY } = getCoords(e);
-    currentPath.current = [offsetX, offsetY];
+    const { x, y } = getCanvasCoords(e);
+    currentPath.current = [{ x, y }];
   };
 
   const draw = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+    if (isPanning.current && e.nativeEvent instanceof MouseEvent) {
+        e.preventDefault();
+        setPan({
+            x: e.nativeEvent.clientX - panStart.current.x,
+            y: e.nativeEvent.clientY - panStart.current.y
+        });
+        return;
+    }
+    
     if (!isDrawing.current) return;
     e.preventDefault();
     
-    const { offsetX, offsetY } = getCoords(e);
+    const { x, y } = getCanvasCoords(e);
+
     if (drawingOptions.tool === Tool.Pen || drawingOptions.tool === Tool.Highlighter || drawingOptions.tool === Tool.Eraser) {
-      currentPath.current.push(offsetX, offsetY);
+        currentPath.current.push({ x, y });
     } else {
-      // For shapes, we only need start and end points
-      if(currentPath.current.length > 2) {
-        currentPath.current[2] = offsetX;
-        currentPath.current[3] = offsetY;
-      } else {
-        currentPath.current.push(offsetX, offsetY);
-      }
+        if (currentPath.current.length > 1) {
+            currentPath.current[1] = { x, y };
+        } else {
+            currentPath.current.push({ x, y });
+        }
     }
     redrawCanvas();
   };
 
   const stopDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+    if (isPanning.current) {
+        isPanning.current = false;
+        return;
+    }
     if (!isDrawing.current) return;
     e.preventDefault();
     isDrawing.current = false;
     
-    if (currentPath.current.length > 2) {
+    if (currentPath.current.length > 1) {
       const newPath: CanvasPath = {
         id: `path-${Date.now()}`,
-        points: currentPath.current,
+        points: currentPath.current.flatMap(p => [p.x, p.y]),
         color: drawingOptions.tool === Tool.Eraser ? drawingOptions.canvasColor : drawingOptions.color,
         size: drawingOptions.size,
         tool: drawingOptions.tool,
@@ -105,27 +153,31 @@ export default function Canvas({ paths, drawingOptions, onAddPath }: CanvasProps
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     
+    ctx.save();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Draw existing paths
+    
+    ctx.translate(pan.x, pan.y);
+    ctx.scale(zoom, zoom);
+    
     paths.forEach(path => drawPath(ctx, path));
 
-    // Draw current path if drawing
     if (isDrawing.current && currentPath.current.length > 0) {
       const tempPath: CanvasPath = {
         id: 'temp',
-        points: currentPath.current,
+        points: currentPath.current.flatMap(p => [p.x, p.y]),
         color: drawingOptions.tool === Tool.Eraser ? drawingOptions.canvasColor : drawingOptions.color,
         size: drawingOptions.size,
         tool: drawingOptions.tool,
       }
       drawPath(ctx, tempPath);
     }
+
+    ctx.restore();
   };
   
   const drawPath = (ctx: CanvasRenderingContext2D, path: CanvasPath) => {
     ctx.strokeStyle = path.color;
-    ctx.lineWidth = path.size;
+    ctx.lineWidth = path.size / zoom;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.fillStyle = path.color;
@@ -155,7 +207,7 @@ export default function Canvas({ paths, drawingOptions, onAddPath }: CanvasProps
             ctx.strokeRect(x1, y1, width, height);
         } else if (path.tool === Tool.Circle) {
             const radius = Math.sqrt(width * width + height * height) / 2;
-            ctx.arc(x1 + width / 2, y1 + height / 2, radius, 0, 2 * Math.PI);
+            ctx.arc(x1 + width / 2, y1 + height / 2, Math.abs(radius), 0, 2 * Math.PI);
             ctx.stroke();
         } else if (path.tool === Tool.Diamond) {
             ctx.moveTo(x1 + width / 2, y1);
@@ -171,7 +223,6 @@ export default function Canvas({ paths, drawingOptions, onAddPath }: CanvasProps
     ctx.globalAlpha = 1;
   }
 
-
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas) {
@@ -182,8 +233,12 @@ export default function Canvas({ paths, drawingOptions, onAddPath }: CanvasProps
       }
     }
     redrawCanvas();
-  }, [paths, isClient]);
+  }, [paths, items, pan, zoom, isClient]);
   
+  useEffect(() => {
+    redrawCanvas();
+  }, [drawingOptions, pan, zoom]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -199,12 +254,7 @@ export default function Canvas({ paths, drawingOptions, onAddPath }: CanvasProps
 
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [redrawCanvas]);
-
-  useEffect(() => {
-    redrawCanvas();
-  }, [drawingOptions]);
-
+  }, []);
 
   if (!isClient) {
     return (
@@ -225,10 +275,12 @@ export default function Canvas({ paths, drawingOptions, onAddPath }: CanvasProps
     <div 
       className="relative h-full w-full"
       style={{ backgroundColor: drawingOptions.canvasColor, cursor: getToolCursor(drawingOptions.tool) }}
+      onWheel={handleWheel}
     >
       <div
         className="absolute inset-0 z-0"
         style={{
+          transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
           backgroundImage:
             "linear-gradient(to right, hsl(var(--border)) 0.5px, transparent 0.5px), linear-gradient(to bottom, hsl(var(--border)) 0.5px, transparent 0.5px)",
           backgroundSize: "40px 40px",
@@ -246,8 +298,6 @@ export default function Canvas({ paths, drawingOptions, onAddPath }: CanvasProps
         onTouchStart={startDrawing}
         onTouchMove={draw}
         onTouchEnd={stopDrawing}
-        width={2000} 
-        height={2000}
       />
     </div>
   );

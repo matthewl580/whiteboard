@@ -1,19 +1,18 @@
-# PixelPad
+# Whiteboard
 
-Welcome to PixelPad, a modern and intuitive digital whiteboard designed for creative expression.
+Welcome to Whiteboard, a dead simple digital whiteboard for quick sketches and notes.
 
 ## About The Project
 
-PixelPad is a feature-rich whiteboard application built with Next.js and Firebase Studio. It provides an infinite canvas for individuals to brainstorm, sketch, and create without limits.
+Whiteboard is a minimalist drawing application built with Next.js and Firebase Studio. It provides a clean, infinite canvas for you to think, draw, and visualize ideas without unnecessary distractions.
 
 ## Key Features
 
 *   **Infinite Canvas**: A boundless, free-scrolling workspace that expands as your ideas grow.
-*   **Rich Drawing Tools**: A versatile toolkit including a variable-thickness pen, highlighter, smart shape recognition, and a precise eraser.
+*   **Simple Drawing Tools**: A focused toolkit including a pen, highlighter, basic shapes, and an eraser.
 *   **Light & Dark Mode**: Switch between light and dark themes for your comfort.
-*   **Pan & Zoom**: Easily navigate your canvas with move and zoom tools.
+*   **Pan & Zoom**: Easily navigate your canvas with intuitive controls.
 *   **Undo/Redo**: Correct mistakes with ease.
-*   **Export**: Export your creations to PNG, PDF, or SVG (future feature).
 
 ## Getting Started
 

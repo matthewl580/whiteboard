@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Moon, PenTool, Sun } from "lucide-react";
+import { Moon, Edit, Sun } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 
@@ -11,9 +11,9 @@ export default function AppHeader() {
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card px-4 md:px-6 z-20">
       <div className="flex items-center gap-2">
-        <PenTool className="h-6 w-6" />
+        <Edit className="h-6 w-6" />
         <h1 className="font-headline text-xl font-semibold tracking-tight">
-          PixelPad
+          Whiteboard
         </h1>
       </div>
 

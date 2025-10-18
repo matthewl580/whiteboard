@@ -208,11 +208,11 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
     isDrawing.current = false;
     
     if (currentPath.current.length > 1) {
-      const canvasBackgroundColor = getComputedStyle(document.body).getPropertyValue('--background').trim();
+      const canvasBackgroundColor = theme === 'dark' ? 'hsl(240 6% 10%)' : 'hsl(0 0% 100%)';
       const newPath: CanvasPath = {
         id: `path-${Date.now()}`,
         points: currentPath.current.flatMap(p => [p.x, p.y]),
-        color: drawingOptions.tool === Tool.Eraser ? `hsl(${canvasBackgroundColor})` : drawingOptions.color,
+        color: drawingOptions.tool === Tool.Eraser ? canvasBackgroundColor : drawingOptions.color,
         size: drawingOptions.size,
         tool: drawingOptions.tool,
       };
@@ -229,8 +229,8 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
     
     ctx.save();
     // Use theme background color for canvas
-    const canvasBackgroundColor = getComputedStyle(document.body).getPropertyValue('--background');
-    ctx.fillStyle = `hsl(${canvasBackgroundColor.trim()})`;
+    const canvasBackgroundColor = theme === 'dark' ? 'hsl(240 6% 10%)' : 'hsl(0 0% 100%)';
+    ctx.fillStyle = canvasBackgroundColor;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
     ctx.translate(pan.x, pan.y);
@@ -239,11 +239,11 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
     paths.forEach(path => drawPath(ctx, path));
 
     if (isDrawing.current && currentPath.current.length > 0) {
-      const currentCanvasBackgroundColor = getComputedStyle(document.body).getPropertyValue('--background').trim();
+      const currentCanvasBackgroundColor = theme === 'dark' ? 'hsl(240 6% 10%)' : 'hsl(0 0% 100%)';
       const tempPath: CanvasPath = {
         id: 'temp',
         points: currentPath.current.flatMap(p => [p.x, p.y]),
-        color: drawingOptions.tool === Tool.Eraser ? `hsl(${currentCanvasBackgroundColor})` : drawingOptions.color,
+        color: drawingOptions.tool === Tool.Eraser ? currentCanvasBackgroundColor : drawingOptions.color,
         size: drawingOptions.size,
         tool: drawingOptions.tool,
       }
@@ -267,8 +267,8 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
     }
     
     if(path.tool === Tool.Eraser) {
-        const canvasBackgroundColor = getComputedStyle(document.body).getPropertyValue('--background');
-        ctx.strokeStyle = `hsl(${canvasBackgroundColor.trim()})`;
+        const canvasBackgroundColor = theme === 'dark' ? 'hsl(240 6% 10%)' : 'hsl(0 0% 100%)';
+        ctx.strokeStyle = canvasBackgroundColor;
     }
     
     ctx.beginPath();
@@ -313,12 +313,8 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
       }
     }
     redrawCanvas();
-  }, [paths, items, pan, zoom, isClient, theme]);
+  }, [paths, items, pan, zoom, isClient, theme, drawingOptions]);
   
-  useEffect(() => {
-    redrawCanvas();
-  }, [drawingOptions, pan, zoom, theme]);
-
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -334,7 +330,7 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
 
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [paths, items, pan, zoom, theme]);
+  }, []);
 
   if (!isClient) {
     return (
@@ -382,3 +378,5 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
     </div>
   );
 }
+
+    

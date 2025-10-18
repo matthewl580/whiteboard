@@ -15,6 +15,8 @@ import {
   Palette,
   Move,
   MousePointer,
+  Undo2,
+  Redo2
 } from 'lucide-react';
 import TemplateGenerator from './template-generator';
 import { Slider } from '../ui/slider';
@@ -28,12 +30,24 @@ type ToolbarProps = {
   drawingOptions: DrawingOptions;
   setDrawingOptions: React.Dispatch<React.SetStateAction<DrawingOptions>>;
   onClearCanvas: () => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
 };
 
 const COLORS = ['#000000', '#ef4444', '#3b82f6', '#22c55e', '#f97316', '#a855f7', '#06b6d4'];
 const HIGHLIGHTER_COLORS = ['#fef08a', '#c4b5fd', '#bfdbfe', '#a7f3d0', '#fed7aa', '#f5d0fe', '#a5f3fc'];
 
-export default function Toolbar({ drawingOptions, setDrawingOptions, onClearCanvas }: ToolbarProps) {
+export default function Toolbar({ 
+    drawingOptions, 
+    setDrawingOptions, 
+    onClearCanvas,
+    onUndo,
+    onRedo,
+    canUndo,
+    canRedo 
+}: ToolbarProps) {
   const { tool, size, color } = drawingOptions;
 
   const handleToolChange = (newTool: Tool) => {
@@ -198,6 +212,27 @@ export default function Toolbar({ drawingOptions, setDrawingOptions, onClearCanv
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Clear Canvas</TooltipContent>
+            </Tooltip>
+          </div>
+
+          <Separator orientation="vertical" className="h-6" />
+
+          <div className="flex items-center gap-1">
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon" onClick={onUndo} disabled={!canUndo}>
+                      <Undo2 />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>Undo</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button variant="ghost" size="icon" onClick={onRedo} disabled={!canRedo}>
+                      <Redo2 />
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>Redo</TooltipContent>
             </Tooltip>
           </div>
         </div>

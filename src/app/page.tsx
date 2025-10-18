@@ -2,7 +2,6 @@
 "use client";
 
 import { useState } from "react";
-import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import AppHeader from "@/components/collab-canvas/header";
 import Toolbar from "@/components/collab-canvas/toolbar";
 import Canvas from "@/components/collab-canvas/canvas";
@@ -27,24 +26,20 @@ export default function Home() {
   }
 
   return (
-    <SidebarProvider>
-      <Toolbar 
-        drawingOptions={drawingOptions}
-        setDrawingOptions={setDrawingOptions}
-        onClearCanvas={onClearCanvas}
-      />
-      <SidebarInset>
-        <div className="flex h-dvh flex-col">
-          <AppHeader />
-          <div className="flex-1 overflow-auto">
-            <Canvas 
-              paths={paths} 
-              drawingOptions={drawingOptions} 
-              onAddPath={onAddPath} 
-            />
-          </div>
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
+    <div className="flex h-dvh flex-col">
+      <AppHeader />
+      <div className="flex-1 relative">
+        <Canvas 
+          paths={paths} 
+          drawingOptions={drawingOptions} 
+          onAddPath={onAddPath} 
+        />
+        <Toolbar 
+          drawingOptions={drawingOptions}
+          setDrawingOptions={setDrawingOptions}
+          onClearCanvas={onClearCanvas}
+        />
+      </div>
+    </div>
   );
 }

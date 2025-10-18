@@ -100,7 +100,7 @@ export default function Toolbar({ drawingOptions, setDrawingOptions, onClearCanv
                     <ColorPicker color={color} onChange={handleColorChange} presets={HIGHLIGHTER_COLORS} />
                   </div>
                   <div>
-                    <label className="text-xs textmuted-foreground">Brush Size ({size}px)</label>
+                    <label className="text-xs text-muted-foreground">Brush Size ({size}px)</label>
                     <Slider value={[size]} onValueChange={handleSizeChange} min={10} max={50} step={1} />
                   </div>
                 </div>

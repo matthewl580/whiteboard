@@ -30,7 +30,7 @@ export default function Home() {
   return (
     <div className="h-dvh flex flex-col">
       <AppHeader />
-      <main className="flex-1 relative">
+      <div className="flex-1 relative">
         <Canvas
           paths={paths}
           items={items}
@@ -42,9 +42,7 @@ export default function Home() {
           setDrawingOptions={setDrawingOptions}
           onClearCanvas={onClearCanvas}
         />
-      </main>
+      </div>
     </div>
   );
 }
-
-    

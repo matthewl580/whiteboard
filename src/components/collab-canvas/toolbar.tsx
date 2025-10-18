@@ -25,22 +25,21 @@ import {
   Download,
   FolderSync,
   HelpCircle,
+  Trash2,
 } from 'lucide-react';
 import TemplateGenerator from './template-generator';
 import { Popover, PopoverTrigger, PopoverContent } from '../ui/popover';
 import { Slider } from '../ui/slider';
-import { Button } from '../ui/button';
 import { Tool, type DrawingOptions } from '@/types';
-import { cn } from '@/lib/utils';
 import ColorPicker from './color-picker';
 
 type ToolbarProps = {
-  onTemplateGenerated: (content: string) => void;
   drawingOptions: DrawingOptions;
   setDrawingOptions: React.Dispatch<React.SetStateAction<DrawingOptions>>;
+  onClearCanvas: () => void;
 };
 
-export default function Toolbar({ onTemplateGenerated, drawingOptions, setDrawingOptions }: ToolbarProps) {
+export default function Toolbar({ drawingOptions, setDrawingOptions, onClearCanvas }: ToolbarProps) {
   const { tool, size, color, canvasColor } = drawingOptions;
 
   const handleToolChange = (newTool: Tool) => {
@@ -59,8 +58,9 @@ export default function Toolbar({ onTemplateGenerated, drawingOptions, setDrawin
     setDrawingOptions(prev => ({ ...prev, canvasColor: newColor }));
   };
 
-  const COLORS = ['#000000', '#FF0000', '#0000FF', '#00FF00', '#FFFF00', '#FF00FF', '#00FFFF'];
-  
+  const COLORS = ['#000000', '#ef4444', '#3b82f6', '#22c55e', '#f97316', '#a855f7', '#06b6d4'];
+  const HIGHLIGHTER_COLORS = ['#fef08a', '#c4b5fd', '#bfdbfe', '#a7f3d0', '#fed7aa', '#f5d0fe', '#a5f3fc'];
+
   return (
     <Sidebar collapsible="icon" variant="sidebar" side="left">
       <SidebarContent className="p-2 flex-1">
@@ -101,7 +101,7 @@ export default function Toolbar({ onTemplateGenerated, drawingOptions, setDrawin
               <div className="space-y-4">
                 <div>
                   <label className="text-xs text-muted-foreground">Color</label>
-                  <ColorPicker color={color} onChange={handleColorChange} presets={COLORS.map(c => c + '80')} />
+                  <ColorPicker color={color} onChange={handleColorChange} presets={HIGHLIGHTER_COLORS} />
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground">Brush Size ({size}px)</label>
@@ -111,11 +111,19 @@ export default function Toolbar({ onTemplateGenerated, drawingOptions, setDrawin
             </PopoverContent>
           </Popover>
 
-          <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Eraser" size="lg" isActive={tool === Tool.Eraser} onClick={() => handleToolChange(Tool.Eraser)}>
-              <Eraser />
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+          <Popover>
+             <PopoverTrigger asChild>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Eraser" size="lg" isActive={tool === Tool.Eraser} onClick={() => handleToolChange(Tool.Eraser)}>
+                  <Eraser />
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </PopoverTrigger>
+            <PopoverContent side="right" className="w-64 p-4">
+              <h4 className="text-sm font-medium mb-2">Eraser Size ({size}px)</h4>
+              <Slider value={[size]} onValueChange={handleSizeChange} min={10} max={100} step={1} />
+            </PopoverContent>
+          </Popover>
 
           <SidebarSeparator className="my-2" />
 
@@ -134,7 +142,7 @@ export default function Toolbar({ onTemplateGenerated, drawingOptions, setDrawin
               <Diamond />
             </SidebarMenuButton>
           </SidebarMenuItem>
-
+          
           <SidebarSeparator className="my-2" />
 
           <SidebarMenuItem>
@@ -142,18 +150,30 @@ export default function Toolbar({ onTemplateGenerated, drawingOptions, setDrawin
               <StickyNote />
             </SidebarMenuButton>
           </SidebarMenuItem>
-          <SidebarMenuItem>
-            <TemplateGenerator onTemplateGenerated={onTemplateGenerated}>
+          
+          <SidebarSeparator className="my-2" />
+
+          <TemplateGenerator>
+            <SidebarMenuItem>
               <SidebarMenuButton tooltip="Generate with AI" size="lg">
                 <Sparkles />
               </SidebarMenuButton>
-            </TemplateGenerator>
-          </SidebarMenuItem>
+            </SidebarMenuItem>
+          </TemplateGenerator>
           <SidebarMenuItem>
             <SidebarMenuButton tooltip="Upload" size="lg">
               <Upload />
             </SidebarMenuButton>
           </SidebarMenuItem>
+
+          <SidebarSeparator className="my-2" />
+          
+           <SidebarMenuItem>
+            <SidebarMenuButton tooltip="Clear Canvas" size="lg" onClick={onClearCanvas}>
+              <Trash2 />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-2">
@@ -168,9 +188,10 @@ export default function Toolbar({ onTemplateGenerated, drawingOptions, setDrawin
             </PopoverTrigger>
             <PopoverContent side="right" className="w-64 p-4">
               <h4 className="text-sm font-medium mb-2">Canvas Color</h4>
-               <ColorPicker color={canvasColor} onChange={handleCanvasColorChange} presets={['hsl(0 0% 96.1%)', 'hsl(240 6% 10%)', '#F3E5F5', '#E3F2FD', '#E8F5E9']} />
+               <ColorPicker color={canvasColor} onChange={handleCanvasColorChange} presets={['hsl(0 0% 100%)', 'hsl(240 6% 10%)', '#F3E5F5', '#E3F2FD', '#E8F5E9']} />
             </PopoverContent>
           </Popover>
+          <SidebarSeparator className="my-2" />
           <SidebarMenuItem>
             <SidebarMenuButton tooltip="Chat" size="lg">
               <MessageSquare />

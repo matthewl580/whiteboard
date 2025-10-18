@@ -2,21 +2,16 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Button } from "@/components/ui/button";
-import { Paintbrush, Trash2 } from "lucide-react";
-import type { CanvasItem, CanvasPath } from "@/types";
+import type { CanvasPath } from "@/types";
 import { Tool, type DrawingOptions } from "@/types";
 
 type CanvasProps = {
-  items: CanvasItem[];
   paths: CanvasPath[];
   drawingOptions: DrawingOptions;
   onAddPath: (newPath: CanvasPath) => void;
 };
 
-export default function Canvas({ items, paths, drawingOptions, onAddPath }: CanvasProps) {
+export default function Canvas({ paths, drawingOptions, onAddPath }: CanvasProps) {
   const [isClient, setIsClient] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawing = useRef(false);
@@ -37,17 +32,35 @@ export default function Canvas({ items, paths, drawingOptions, onAddPath }: Canv
     }
   }
 
-  const startDrawing = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const getCoords = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return { offsetX: 0, offsetY: 0 };
+
+    const rect = canvas.getBoundingClientRect();
+    if ('touches' in e) {
+      return {
+        offsetX: e.touches[0].clientX - rect.left,
+        offsetY: e.touches[0].clientY - rect.top,
+      };
+    } else {
+      return {
+        offsetX: e.clientX - rect.left,
+        offsetY: e.clientY - rect.top,
+      };
+    }
+  };
+
+  const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
     if (drawingOptions.tool === Tool.Pen || drawingOptions.tool === Tool.Highlighter || drawingOptions.tool === Tool.Eraser) {
       isDrawing.current = true;
-      const { offsetX, offsetY } = e.nativeEvent;
+      const { offsetX, offsetY } = getCoords(e);
       currentPath.current = [offsetX, offsetY];
     }
   };
 
-  const draw = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const draw = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
     if (!isDrawing.current) return;
-    const { offsetX, offsetY } = e.nativeEvent;
+    const { offsetX, offsetY } = getCoords(e);
     currentPath.current.push(offsetX, offsetY);
     redrawCanvas();
   };
@@ -105,15 +118,16 @@ export default function Canvas({ items, paths, drawingOptions, onAddPath }: Canv
     ctx.lineJoin = "round";
     
     if (path.tool === Tool.Highlighter) {
-      ctx.globalCompositeOperation = 'multiply';
-    } else if (path.tool === Tool.Eraser) {
-      ctx.globalCompositeOperation = 'destination-out';
+      ctx.globalAlpha = 0.5; // highlighter effect
     } else {
-      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
     }
+    
+    ctx.globalCompositeOperation = path.tool === Tool.Eraser ? 'destination-out' : 'source-over';
     
     ctx.stroke();
     ctx.globalCompositeOperation = 'source-over'; // Reset for other elements
+    ctx.globalAlpha = 1; // Reset alpha
   }
 
 
@@ -169,7 +183,7 @@ export default function Canvas({ items, paths, drawingOptions, onAddPath }: Canv
 
   return (
     <div 
-      className="relative h-[200vh] w-[200vw]"
+      className="relative h-full w-full"
       style={{ backgroundColor: drawingOptions.canvasColor, cursor: getToolCursor(drawingOptions.tool) }}
     >
       <div
@@ -189,46 +203,12 @@ export default function Canvas({ items, paths, drawingOptions, onAddPath }: Canv
         onMouseMove={draw}
         onMouseUp={stopDrawing}
         onMouseLeave={stopDrawing}
+        onTouchStart={startDrawing}
+        onTouchMove={draw}
+        onTouchEnd={stopDrawing}
         width={2000} // initial size, will be resized
         height={2000}
       />
-
-      <div className="relative z-20">
-        {items.map((item) => (
-          <div
-            key={item.id}
-            className="absolute group"
-            style={{ left: item.position.x, top: item.position.y }}
-          >
-            <Popover>
-              <PopoverTrigger asChild>
-                <Card
-                  className={`w-64 cursor-grab shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200 ${item.color} border-black/10`}
-                >
-                  <CardHeader className="py-2 px-4 border-b border-black/10">
-                    <CardTitle className="text-base font-semibold font-body">{item.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="p-4 text-sm whitespace-pre-wrap font-body">
-                    {item.content}
-                  </CardContent>
-                </Card>
-              </PopoverTrigger>
-              <PopoverContent className="w-48 p-2">
-                  <div className="grid gap-1">
-                      <Button variant="ghost" size="sm" className="w-full justify-start">
-                          <Paintbrush className="mr-2" />
-                          Change Color
-                      </Button>
-                       <Button variant="ghost" size="sm" className="w-full justify-start text-destructive hover:text-destructive">
-                          <Trash2 className="mr-2" />
-                          Delete
-                      </Button>
-                  </div>
-              </PopoverContent>
-            </Popover>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }

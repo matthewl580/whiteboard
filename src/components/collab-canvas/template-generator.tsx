@@ -37,10 +37,9 @@ const formSchema = z.object({
 
 type TemplateGeneratorProps = {
   children: React.ReactNode;
-  onTemplateGenerated: (content: string) => void;
 };
 
-export default function TemplateGenerator({ children, onTemplateGenerated }: TemplateGeneratorProps) {
+export default function TemplateGenerator({ children }: TemplateGeneratorProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
@@ -56,10 +55,10 @@ export default function TemplateGenerator({ children, onTemplateGenerated }: Tem
     startTransition(async () => {
       const result = await generateTemplateAction(values.prompt);
       if (result.success && result.data) {
-        onTemplateGenerated(result.data.templateContent);
+        // Not implemented: adding template to canvas
         toast({
-          title: "Template Generated",
-          description: "Your new template has been added to the canvas.",
+          title: "Template Generated (Not implemented)",
+          description: "The template content was generated but is not yet displayed on the canvas.",
         });
         setIsOpen(false);
         form.reset();

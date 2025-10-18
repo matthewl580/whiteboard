@@ -50,8 +50,6 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
         return 'crosshair';
       case Tool.Move:
         return 'grab';
-      case Tool.Select:
-        return 'default';
       default:
         return 'default';
     }
@@ -126,11 +124,6 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
       return;
     }
     
-    if (drawingOptions.tool === Tool.Select) {
-      // TODO: Implement selection logic
-      return;
-    }
-
     isDrawing.current = true;
     const { x, y } = getCanvasCoords(e);
     currentPath.current = [{ x, y }];

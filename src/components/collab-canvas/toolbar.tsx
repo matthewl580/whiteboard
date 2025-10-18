@@ -9,16 +9,13 @@ import {
   Circle,
   Diamond,
   Upload,
-  Sparkles,
   Trash2,
   Paintbrush,
   Palette,
   Move,
-  MousePointer,
   Undo2,
   Redo2
 } from 'lucide-react';
-import TemplateGenerator from './template-generator';
 import { Slider } from '../ui/slider';
 import { Tool, type DrawingOptions } from '@/types';
 import ColorPicker from './color-picker';
@@ -111,14 +108,6 @@ export default function Toolbar({
         <div className="flex items-center gap-1 p-2 rounded-lg bg-card border shadow-lg">
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" onClick={() => handleToolChange(Tool.Select)} className={tool === Tool.Select ? 'bg-accent' : ''}>
-                  <MousePointer />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Select</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" onClick={() => handleToolChange(Tool.Move)} className={tool === Tool.Move ? 'bg-accent' : ''}>
                   <Move />
                 </Button>
@@ -187,16 +176,6 @@ export default function Toolbar({
           <Separator orientation="vertical" className="h-6" />
 
           <div className="flex items-center gap-1">
-            <TemplateGenerator>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                      <Sparkles />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>Generate with AI</TooltipContent>
-              </Tooltip>
-            </TemplateGenerator>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon">

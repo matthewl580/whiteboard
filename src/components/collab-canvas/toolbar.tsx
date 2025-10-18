@@ -50,7 +50,7 @@ export default function Toolbar({ drawingOptions, setDrawingOptions, onClearCanv
   const HIGHLIGHTER_COLORS = ['#fef08a', '#c4b5fd', '#bfdbfe', '#a7f3d0', '#fed7aa', '#f5d0fe', '#a5f3fc'];
 
   return (
-    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30">
+    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-40">
       <TooltipProvider>
       <div className="flex items-center gap-2 p-2 rounded-lg bg-card border shadow-lg">
           {/* Drawing Tools Group */}

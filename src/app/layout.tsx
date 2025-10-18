@@ -5,8 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
 
 export const metadata: Metadata = {
-  title: 'CollabCanvas',
-  description: 'A modern and intuitive digital whiteboard for seamless collaboration.',
+  title: 'PixelPad',
+  description: 'A modern and intuitive digital whiteboard for creative expression.',
 };
 
 export default function RootLayout({

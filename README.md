@@ -1,20 +1,19 @@
-# CollabCanvas
+# PixelPad
 
-Welcome to CollabCanvas, a modern and intuitive digital whiteboard designed for seamless collaboration and creative expression.
+Welcome to PixelPad, a modern and intuitive digital whiteboard designed for creative expression.
 
 ## About The Project
 
-CollabCanvas is a feature-rich whiteboard application built with Next.js and Firebase Studio. It provides an infinite canvas for teams and individuals to brainstorm, plan, and create without limits. With real-time collaboration, integrated communication tools, and AI-powered template generation, CollabCanvas is the ultimate tool for turning ideas into action.
+PixelPad is a feature-rich whiteboard application built with Next.js and Firebase Studio. It provides an infinite canvas for individuals to brainstorm, sketch, and create without limits.
 
 ## Key Features
 
 *   **Infinite Canvas**: A boundless, free-scrolling workspace that expands as your ideas grow.
 *   **Rich Drawing Tools**: A versatile toolkit including a variable-thickness pen, highlighter, smart shape recognition, and a precise eraser.
-*   **Real-time Collaboration**: Work together with your team in real-time. See live cursors, share securely with expiring links, and manage permissions with ease.
-*   **Integrated Communication**: Streamline your workflow with built-in live chat and audio/video conferencing directly within the whiteboard.
-*   **AI-Powered Templates**: Describe the layout you need, and let our GenAI feature generate a custom template for you, from SWOT analyses to complex flowcharts.
-*   **Rich Content**: Go beyond drawing. Insert images, documents (PDFs, DOCX), video links, and customizable sticky notes with markdown support.
-*   **Export & Integration**: Export your boards to PNG, PDF, or SVG. Seamlessly connect with cloud storage services like Google Drive, Dropbox, and OneDrive.
+*   **Light & Dark Mode**: Switch between light and dark themes for your comfort.
+*   **Pan & Zoom**: Easily navigate your canvas with move and zoom tools.
+*   **Undo/Redo**: Correct mistakes with ease.
+*   **Export**: Export your creations to PNG, PDF, or SVG (future feature).
 
 ## Getting Started
 

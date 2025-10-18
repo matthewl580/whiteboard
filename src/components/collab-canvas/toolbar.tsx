@@ -8,7 +8,6 @@ import {
   RectangleHorizontal,
   Circle,
   Diamond,
-  Upload,
   Trash2,
   Paintbrush,
   Palette,
@@ -176,14 +175,6 @@ export default function Toolbar({
           <Separator orientation="vertical" className="h-6" />
 
           <div className="flex items-center gap-1">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <Upload />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Upload</TooltipContent>
-            </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" onClick={onClearCanvas}>

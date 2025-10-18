@@ -4,6 +4,7 @@
 import { useState, useEffect, useRef } from "react";
 import type { CanvasPath, CanvasItem } from "@/types";
 import { Tool, type DrawingOptions } from "@/types";
+import { useTheme } from "@/components/theme-provider";
 
 type Point = { x: number; y: number };
 
@@ -31,6 +32,7 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
   const panStart = useRef<Point>({ x: 0, y: 0 });
   
   const lastZoomDist = useRef(0);
+  const { theme } = useTheme();
   
   useEffect(() => {
     setIsClient(true);
@@ -78,22 +80,29 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
 
   const handleWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
     e.preventDefault();
-    const { deltaY } = e;
-    const zoomFactor = 0.1;
-    const newZoom = Math.max(0.1, Math.min(10, zoom - deltaY * zoomFactor * 0.01));
-    
-    const rect = canvasRef.current!.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
+    if (e.ctrlKey) { // Zoom with ctrl + wheel
+      const { deltaY } = e;
+      const zoomFactor = 0.1;
+      const newZoom = Math.max(0.1, Math.min(10, zoom - deltaY * zoomFactor * 0.01));
+      
+      const rect = canvasRef.current!.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
 
-    const mouseXInCanvas = (mouseX - pan.x) / zoom;
-    const mouseYInCanvas = (mouseY - pan.y) / zoom;
+      const mouseXInCanvas = (mouseX - pan.x) / zoom;
+      const mouseYInCanvas = (mouseY - pan.y) / zoom;
 
-    const newPanX = mouseX - mouseXInCanvas * newZoom;
-    const newPanY = mouseY - mouseYInCanvas * newZoom;
-    
-    setZoom(newZoom);
-    setPan({x: newPanX, y: newPanY});
+      const newPanX = mouseX - mouseXInCanvas * newZoom;
+      const newPanY = mouseY - mouseYInCanvas * newZoom;
+      
+      setZoom(newZoom);
+      setPan({x: newPanX, y: newPanY});
+    } else { // Pan with wheel
+        setPan(prevPan => ({
+            x: prevPan.x - e.deltaX,
+            y: prevPan.y - e.deltaY
+        }));
+    }
   };
 
   const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
@@ -128,7 +137,6 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
   };
 
   const draw = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
-    const isMouseEvent = e.nativeEvent instanceof MouseEvent;
     const isTouchEvent = 'touches' in e.nativeEvent;
     
     if (isPanning.current) {
@@ -200,10 +208,11 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
     isDrawing.current = false;
     
     if (currentPath.current.length > 1) {
+      const canvasBackgroundColor = getComputedStyle(document.body).getPropertyValue('--background').trim();
       const newPath: CanvasPath = {
         id: `path-${Date.now()}`,
         points: currentPath.current.flatMap(p => [p.x, p.y]),
-        color: drawingOptions.tool === Tool.Eraser ? drawingOptions.canvasColor : drawingOptions.color,
+        color: drawingOptions.tool === Tool.Eraser ? `hsl(${canvasBackgroundColor})` : drawingOptions.color,
         size: drawingOptions.size,
         tool: drawingOptions.tool,
       };
@@ -219,7 +228,9 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
     if (!ctx) return;
     
     ctx.save();
-    ctx.fillStyle = drawingOptions.canvasColor;
+    // Use theme background color for canvas
+    const canvasBackgroundColor = getComputedStyle(document.body).getPropertyValue('--background');
+    ctx.fillStyle = `hsl(${canvasBackgroundColor.trim()})`;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
     ctx.translate(pan.x, pan.y);
@@ -228,10 +239,11 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
     paths.forEach(path => drawPath(ctx, path));
 
     if (isDrawing.current && currentPath.current.length > 0) {
+      const currentCanvasBackgroundColor = getComputedStyle(document.body).getPropertyValue('--background').trim();
       const tempPath: CanvasPath = {
         id: 'temp',
         points: currentPath.current.flatMap(p => [p.x, p.y]),
-        color: drawingOptions.tool === Tool.Eraser ? drawingOptions.canvasColor : drawingOptions.color,
+        color: drawingOptions.tool === Tool.Eraser ? `hsl(${currentCanvasBackgroundColor})` : drawingOptions.color,
         size: drawingOptions.size,
         tool: drawingOptions.tool,
       }
@@ -255,7 +267,8 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
     }
     
     if(path.tool === Tool.Eraser) {
-      ctx.strokeStyle = drawingOptions.canvasColor;
+        const canvasBackgroundColor = getComputedStyle(document.body).getPropertyValue('--background');
+        ctx.strokeStyle = `hsl(${canvasBackgroundColor.trim()})`;
     }
     
     ctx.beginPath();
@@ -300,11 +313,11 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
       }
     }
     redrawCanvas();
-  }, [paths, items, pan, zoom, isClient, drawingOptions.canvasColor]);
+  }, [paths, items, pan, zoom, isClient, theme]);
   
   useEffect(() => {
     redrawCanvas();
-  }, [drawingOptions, pan, zoom]);
+  }, [drawingOptions, pan, zoom, theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -321,13 +334,13 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
 
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [paths, items, pan, zoom, drawingOptions.canvasColor]);
+  }, [paths, items, pan, zoom, theme]);
 
   if (!isClient) {
     return (
         <div className="absolute inset-0 h-full w-full">
             <div
-                className="absolute inset-0 z-0"
+                className="absolute inset-0 z-0 bg-background"
                 style={{
                 backgroundImage:
                     "linear-gradient(to right, hsl(var(--border)) 1px, transparent 1px), linear-gradient(to bottom, hsl(var(--border)) 1px, transparent 1px)",
@@ -341,7 +354,7 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
   return (
     <div 
       className="absolute inset-0 h-full w-full touch-none"
-      style={{ cursor: getToolCursor(drawingOptions.tool) }}
+      style={{ cursor: getToolCursor(drawingOptions.tool), background: 'hsl(var(--background))' }}
       onWheel={handleWheel}
     >
       <div

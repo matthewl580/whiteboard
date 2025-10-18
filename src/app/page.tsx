@@ -7,15 +7,17 @@ import Toolbar from "@/components/collab-canvas/toolbar";
 import Canvas from "@/components/collab-canvas/canvas";
 import type { CanvasPath, CanvasItem } from "@/types";
 import { Tool, type DrawingOptions } from "@/types";
+import { useTheme } from "@/components/theme-provider";
 
 export default function Home() {
   const [paths, setPaths] = useState<CanvasPath[]>([]);
   const [items, setItems] = useState<CanvasItem[]>([]);
+  const { theme } = useTheme();
+
   const [drawingOptions, setDrawingOptions] = useState<DrawingOptions>({
     tool: Tool.Pen,
-    color: "#000000",
+    color: theme === 'dark' ? "#FFFFFF" : "#000000",
     size: 5,
-    canvasColor: "hsl(0 0% 100%)",
   });
 
   const onAddPath = (newPath: CanvasPath) => {

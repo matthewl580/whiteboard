@@ -17,7 +17,6 @@ import {
   MousePointer,
 } from 'lucide-react';
 import TemplateGenerator from './template-generator';
-import { Popover, PopoverTrigger, PopoverContent } from '../ui/popover';
 import { Slider } from '../ui/slider';
 import { Tool, type DrawingOptions } from '@/types';
 import ColorPicker from './color-picker';
@@ -33,10 +32,9 @@ type ToolbarProps = {
 
 const COLORS = ['#000000', '#ef4444', '#3b82f6', '#22c55e', '#f97316', '#a855f7', '#06b6d4'];
 const HIGHLIGHTER_COLORS = ['#fef08a', '#c4b5fd', '#bfdbfe', '#a7f3d0', '#fed7aa', '#f5d0fe', '#a5f3fc'];
-const CANVAS_COLORS = ['hsl(0 0% 100%)', 'hsl(240 6% 10%)', '#F3E5F5', '#E3F2FD', '#E8F5E9'];
 
 export default function Toolbar({ drawingOptions, setDrawingOptions, onClearCanvas }: ToolbarProps) {
-  const { tool, size, color, canvasColor } = drawingOptions;
+  const { tool, size, color } = drawingOptions;
 
   const handleToolChange = (newTool: Tool) => {
     setDrawingOptions(prev => ({ ...prev, tool: newTool }));
@@ -49,16 +47,11 @@ export default function Toolbar({ drawingOptions, setDrawingOptions, onClearCanv
   const handleColorChange = (newColor: string) => {
     setDrawingOptions(prev => ({ ...prev, color: newColor }));
   };
-  
-  const handleCanvasColorChange = (newColor: string) => {
-    setDrawingOptions(prev => ({ ...prev, canvasColor: newColor }));
-  };
 
   const isShapeTool = tool === Tool.Rectangle || tool === Tool.Circle || tool === Tool.Diamond;
   const isPenTool = tool === Tool.Pen || tool === Tool.Highlighter;
   const isEraser = tool === Tool.Eraser;
-  const isMoveOrSelect = tool === Tool.Move || tool === Tool.Select;
-
+  
   const showOptionsBar = isPenTool || isShapeTool || isEraser;
 
   return (
@@ -206,22 +199,6 @@ export default function Toolbar({ drawingOptions, setDrawingOptions, onClearCanv
               </TooltipTrigger>
               <TooltipContent>Clear Canvas</TooltipContent>
             </Tooltip>
-             <Popover>
-                <PopoverTrigger asChild>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button variant="ghost" size="icon">
-                          <div className="w-6 h-6 rounded-full border border-muted-foreground" style={{backgroundColor: canvasColor}}></div>
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>Canvas Color</TooltipContent>
-                  </Tooltip>
-                </PopoverTrigger>
-                <PopoverContent side="top" className="w-64 p-4">
-                  <h4 className="text-sm font-medium mb-2">Canvas Color</h4>
-                  <ColorPicker color={canvasColor} onChange={handleCanvasColorChange} presets={CANVAS_COLORS} />
-                </PopoverContent>
-              </Popover>
           </div>
         </div>
       </TooltipProvider>

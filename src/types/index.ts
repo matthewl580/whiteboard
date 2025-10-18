@@ -1,5 +1,4 @@
 
-
 export type CanvasItem = {
   id: string;
   type: "sticky-note" | "template";
@@ -24,7 +23,6 @@ export type DrawingOptions = {
     tool: Tool;
     color: string;
     size: number;
-    canvasColor: string;
 }
 
 export type CanvasPath = {

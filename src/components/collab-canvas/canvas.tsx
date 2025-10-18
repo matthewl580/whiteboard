@@ -154,7 +154,8 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
     if (!ctx) return;
     
     ctx.save();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = drawingOptions.canvasColor;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     
     ctx.translate(pan.x, pan.y);
     ctx.scale(zoom, zoom);
@@ -177,7 +178,7 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
   
   const drawPath = (ctx: CanvasRenderingContext2D, path: CanvasPath) => {
     ctx.strokeStyle = path.color;
-    ctx.lineWidth = path.size / zoom;
+    ctx.lineWidth = path.size;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.fillStyle = path.color;
@@ -188,7 +189,9 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
       ctx.globalAlpha = 1;
     }
     
-    ctx.globalCompositeOperation = path.tool === Tool.Eraser ? 'destination-out' : 'source-over';
+    if(path.tool === Tool.Eraser) {
+      ctx.strokeStyle = drawingOptions.canvasColor;
+    }
     
     ctx.beginPath();
     if (path.tool === Tool.Pen || path.tool === Tool.Highlighter || path.tool === Tool.Eraser) {
@@ -219,7 +222,6 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
         }
     }
     
-    ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
   }
 
@@ -233,7 +235,7 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
       }
     }
     redrawCanvas();
-  }, [paths, items, pan, zoom, isClient]);
+  }, [paths, items, pan, zoom, isClient, drawingOptions.canvasColor]);
   
   useEffect(() => {
     redrawCanvas();
@@ -254,11 +256,11 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
 
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [paths, items, pan, zoom, drawingOptions.canvasColor]);
 
   if (!isClient) {
     return (
-        <div className="relative h-full w-full p-8">
+        <div className="absolute inset-0 h-full w-full">
             <div
                 className="absolute inset-0 z-0"
                 style={{
@@ -273,8 +275,8 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
 
   return (
     <div 
-      className="relative h-full w-full"
-      style={{ backgroundColor: drawingOptions.canvasColor, cursor: getToolCursor(drawingOptions.tool) }}
+      className="absolute inset-0 h-full w-full"
+      style={{ cursor: getToolCursor(drawingOptions.tool) }}
       onWheel={handleWheel}
     >
       <div

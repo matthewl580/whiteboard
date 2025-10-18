@@ -28,21 +28,21 @@ export default function Home() {
   }
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex h-dvh flex-col relative">
       <AppHeader />
-      <div className="flex-1 relative">
+      <div className="flex-1">
         <Canvas 
           paths={paths} 
           items={items}
           drawingOptions={drawingOptions} 
           onAddPath={onAddPath} 
         />
-        <Toolbar 
-          drawingOptions={drawingOptions}
-          setDrawingOptions={setDrawingOptions}
-          onClearCanvas={onClearCanvas}
-        />
       </div>
+      <Toolbar 
+        drawingOptions={drawingOptions}
+        setDrawingOptions={setDrawingOptions}
+        onClearCanvas={onClearCanvas}
+      />
     </div>
   );
 }

@@ -22,7 +22,8 @@ const getDistance = (p1: Point, p2: Point) => {
 
 export default function Canvas({ paths, items, drawingOptions, onAddPath }: CanvasProps) {
   const [isClient, setIsClient] = useState(false);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const backCanvasRef = useRef<HTMLCanvasElement>(null);
+  const frontCanvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawing = useRef(false);
   const currentPath = useRef<Point[]>([]);
 
@@ -56,7 +57,7 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
   }
 
   const getCanvasCoords = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement> | MouseEvent) => {
-    const canvas = canvasRef.current;
+    const canvas = frontCanvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
 
     const rect = canvas.getBoundingClientRect();
@@ -83,7 +84,7 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
       const zoomFactor = 0.1;
       const newZoom = Math.max(0.1, Math.min(10, zoom - deltaY * zoomFactor * 0.01));
       
-      const rect = canvasRef.current!.getBoundingClientRect();
+      const rect = frontCanvasRef.current!.getBoundingClientRect();
       const mouseX = e.clientX - rect.left;
       const mouseY = e.clientY - rect.top;
 
@@ -151,7 +152,7 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
       
       const zoomFactor = newDist / oldDist;
       
-      const rect = canvasRef.current!.getBoundingClientRect();
+      const rect = frontCanvasRef.current!.getBoundingClientRect();
       const centerX = (e.nativeEvent.touches[0].clientX + e.nativeEvent.touches[1].clientX) / 2 - rect.left;
       const centerY = (e.nativeEvent.touches[0].clientY + e.nativeEvent.touches[1].clientY) / 2 - rect.top;
       
@@ -182,7 +183,7 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
             currentPath.current.push({ x, y });
         }
     }
-    redrawCanvas();
+    redrawFrontCanvas();
   };
 
   const stopDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
@@ -212,10 +213,45 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
       onAddPath(newPath);
     }
     currentPath.current = [];
+    clearFrontCanvas();
+  };
+  
+  const clearFrontCanvas = () => {
+    const canvas = frontCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  const redrawFrontCanvas = () => {
+    clearFrontCanvas();
+    const canvas = frontCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    
+    ctx.save();
+    ctx.translate(pan.x, pan.y);
+    ctx.scale(zoom, zoom);
+    
+    if (isDrawing.current && currentPath.current.length > 0) {
+      const currentCanvasBackgroundColor = theme === 'dark' ? 'hsl(240 6% 10%)' : 'hsl(0 0% 100%)';
+      const tempPath: CanvasPath = {
+        id: 'temp',
+        points: currentPath.current.flatMap(p => [p.x, p.y]),
+        color: drawingOptions.tool === Tool.Eraser ? currentCanvasBackgroundColor : drawingOptions.color,
+        size: drawingOptions.size,
+        tool: drawingOptions.tool,
+      }
+      drawPath(ctx, tempPath);
+    }
+
+    ctx.restore();
   };
 
-  const redrawCanvas = () => {
-    const canvas = canvasRef.current;
+  const redrawBackCanvas = () => {
+    const canvas = backCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -230,18 +266,6 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
     ctx.scale(zoom, zoom);
     
     paths.forEach(path => drawPath(ctx, path));
-
-    if (isDrawing.current && currentPath.current.length > 0) {
-      const currentCanvasBackgroundColor = theme === 'dark' ? 'hsl(240 6% 10%)' : 'hsl(0 0% 100%)';
-      const tempPath: CanvasPath = {
-        id: 'temp',
-        points: currentPath.current.flatMap(p => [p.x, p.y]),
-        color: drawingOptions.tool === Tool.Eraser ? currentCanvasBackgroundColor : drawingOptions.color,
-        size: drawingOptions.size,
-        tool: drawingOptions.tool,
-      }
-      drawPath(ctx, tempPath);
-    }
 
     ctx.restore();
   };
@@ -296,34 +320,37 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
     ctx.globalAlpha = 1;
   }
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (canvas) {
-      const container = canvas.parentElement;
+  const resizeCanvases = () => {
+    const backCanvas = backCanvasRef.current;
+    const frontCanvas = frontCanvasRef.current;
+    if (backCanvas && frontCanvas) {
+      const container = backCanvas.parentElement;
       if (container) {
-        canvas.width = container.clientWidth;
-        canvas.height = container.clientHeight;
+        backCanvas.width = container.clientWidth;
+        backCanvas.height = container.clientHeight;
+        frontCanvas.width = container.clientWidth;
+        frontCanvas.height = container.clientHeight;
       }
     }
-    redrawCanvas();
+  }
+
+  useEffect(() => {
+    resizeCanvases();
+    redrawBackCanvas();
+    clearFrontCanvas();
+    redrawFrontCanvas();
   }, [paths, items, pan, zoom, isClient, theme, drawingOptions]);
   
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
     const handleResize = () => {
-       const container = canvas.parentElement;
-        if (container) {
-          canvas.width = container.clientWidth;
-          canvas.height = container.clientHeight;
-        }
-        redrawCanvas();
+      resizeCanvases();
+      redrawBackCanvas();
+      redrawFrontCanvas();
     };
 
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [pan, zoom, paths]);
 
   if (!isClient) {
     return (
@@ -356,9 +383,13 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
           opacity: 0.5,
         }}
       ></div>
-
+      
       <canvas
-        ref={canvasRef}
+        ref={backCanvasRef}
+        className="absolute inset-0 z-0 w-full h-full"
+      />
+      <canvas
+        ref={frontCanvasRef}
         className="absolute inset-0 z-10 w-full h-full"
         onMouseDown={startDrawing}
         onMouseMove={draw}

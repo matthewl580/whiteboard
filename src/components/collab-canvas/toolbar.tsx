@@ -13,6 +13,8 @@ import {
   Trash2,
   Paintbrush,
   Palette,
+  Move,
+  MousePointer,
 } from 'lucide-react';
 import TemplateGenerator from './template-generator';
 import { Popover, PopoverTrigger, PopoverContent } from '../ui/popover';
@@ -55,6 +57,7 @@ export default function Toolbar({ drawingOptions, setDrawingOptions, onClearCanv
   const isShapeTool = tool === Tool.Rectangle || tool === Tool.Circle || tool === Tool.Diamond;
   const isPenTool = tool === Tool.Pen || tool === Tool.Highlighter;
   const isEraser = tool === Tool.Eraser;
+  const isMoveOrSelect = tool === Tool.Move || tool === Tool.Select;
 
   const showOptionsBar = isPenTool || isShapeTool || isEraser;
 
@@ -99,7 +102,25 @@ export default function Toolbar({ drawingOptions, setDrawingOptions, onClearCanv
       {/* Main Toolbar */}
       <TooltipProvider>
         <div className="flex items-center gap-1 p-2 rounded-lg bg-card border shadow-lg">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" onClick={() => handleToolChange(Tool.Select)} className={tool === Tool.Select ? 'bg-accent' : ''}>
+                  <MousePointer />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Select</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" onClick={() => handleToolChange(Tool.Move)} className={tool === Tool.Move ? 'bg-accent' : ''}>
+                  <Move />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Move</TooltipContent>
+            </Tooltip>
             
+            <Separator orientation="vertical" className="h-6" />
+
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" onClick={() => handleToolChange(Tool.Pen)} className={tool === Tool.Pen ? 'bg-accent' : ''}>

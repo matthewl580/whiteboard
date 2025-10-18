@@ -14,6 +14,11 @@ type CanvasProps = {
   onAddPath: (newPath: CanvasPath) => void;
 };
 
+// Function to calculate distance between two points
+const getDistance = (p1: Point, p2: Point) => {
+    return Math.sqrt(Math.pow(p1.x - p2.x, 2) + Math.pow(p1.y - p2.y, 2));
+};
+
 export default function Canvas({ paths, items, drawingOptions, onAddPath }: CanvasProps) {
   const [isClient, setIsClient] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -24,6 +29,8 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
   const [zoom, setZoom] = useState(1);
   const isPanning = useRef(false);
   const panStart = useRef<Point>({ x: 0, y: 0 });
+  
+  const lastZoomDist = useRef(0);
   
   useEffect(() => {
     setIsClient(true);
@@ -39,6 +46,10 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
       case Tool.Circle:
       case Tool.Diamond:
         return 'crosshair';
+      case Tool.Move:
+        return 'grab';
+      case Tool.Select:
+        return 'default';
       default:
         return 'default';
     }
@@ -87,25 +98,73 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
 
   const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
     e.preventDefault();
-    if(e.nativeEvent instanceof MouseEvent && e.nativeEvent.button === 1) { // Middle mouse for panning
-        isPanning.current = true;
-        panStart.current = { x: e.nativeEvent.clientX - pan.x, y: e.nativeEvent.clientY - pan.y };
-        return;
+    const isMouseEvent = e.nativeEvent instanceof MouseEvent;
+    const isTouchEvent = 'touches' in e.nativeEvent;
+
+    // Pan with middle mouse or Move tool
+    if ((isMouseEvent && e.nativeEvent.button === 1) || drawingOptions.tool === Tool.Move) {
+      isPanning.current = true;
+      const point = isTouchEvent ? e.nativeEvent.touches[0] : e.nativeEvent;
+      panStart.current = { x: point.clientX - pan.x, y: point.clientY - pan.y };
+      return;
+    }
+
+    if(isTouchEvent && e.nativeEvent.touches.length === 2) {
+      const p1 = { x: e.nativeEvent.touches[0].clientX, y: e.nativeEvent.touches[0].clientY };
+      const p2 = { x: e.nativeEvent.touches[1].clientX, y: e.nativeEvent.touches[1].clientY };
+      lastZoomDist.current = getDistance(p1, p2);
+      isDrawing.current = false;
+      return;
     }
     
+    if (drawingOptions.tool === Tool.Select) {
+      // TODO: Implement selection logic
+      return;
+    }
+
     isDrawing.current = true;
     const { x, y } = getCanvasCoords(e);
     currentPath.current = [{ x, y }];
   };
 
   const draw = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
-    if (isPanning.current && e.nativeEvent instanceof MouseEvent) {
+    const isMouseEvent = e.nativeEvent instanceof MouseEvent;
+    const isTouchEvent = 'touches' in e.nativeEvent;
+    
+    if (isPanning.current) {
         e.preventDefault();
+        const point = isTouchEvent ? e.nativeEvent.touches[0] : e.nativeEvent;
         setPan({
-            x: e.nativeEvent.clientX - panStart.current.x,
-            y: e.nativeEvent.clientY - panStart.current.y
+            x: point.clientX - panStart.current.x,
+            y: point.clientY - panStart.current.y
         });
         return;
+    }
+
+    if (isTouchEvent && e.nativeEvent.touches.length === 2) {
+      const p1 = { x: e.nativeEvent.touches[0].clientX, y: e.nativeEvent.touches[0].clientY };
+      const p2 = { x: e.nativeEvent.touches[1].clientX, y: e.nativeEvent.touches[1].clientY };
+      const newDist = getDistance(p1, p2);
+      const oldDist = lastZoomDist.current;
+      lastZoomDist.current = newDist;
+      
+      const zoomFactor = newDist / oldDist;
+      
+      const rect = canvasRef.current!.getBoundingClientRect();
+      const centerX = (e.nativeEvent.touches[0].clientX + e.nativeEvent.touches[1].clientX) / 2 - rect.left;
+      const centerY = (e.nativeEvent.touches[0].clientY + e.nativeEvent.touches[1].clientY) / 2 - rect.top;
+      
+      const newZoom = Math.max(0.1, Math.min(10, zoom * zoomFactor));
+
+      const mouseXInCanvas = (centerX - pan.x) / zoom;
+      const mouseYInCanvas = (centerY - pan.y) / zoom;
+
+      const newPanX = centerX - mouseXInCanvas * newZoom;
+      const newPanY = centerY - mouseYInCanvas * newZoom;
+
+      setZoom(newZoom);
+      setPan({x: newPanX, y: newPanY});
+      return;
     }
     
     if (!isDrawing.current) return;
@@ -130,6 +189,12 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
         isPanning.current = false;
         return;
     }
+
+    const isTouchEvent = 'touches' in e.nativeEvent;
+    if(isTouchEvent) {
+      lastZoomDist.current = 0;
+    }
+
     if (!isDrawing.current) return;
     e.preventDefault();
     isDrawing.current = false;
@@ -275,7 +340,7 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
 
   return (
     <div 
-      className="absolute inset-0 h-full w-full"
+      className="absolute inset-0 h-full w-full touch-none"
       style={{ cursor: getToolCursor(drawingOptions.tool) }}
       onWheel={handleWheel}
     >
@@ -285,7 +350,7 @@ export default function Canvas({ paths, items, drawingOptions, onAddPath }: Canv
           transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
           backgroundImage:
             "linear-gradient(to right, hsl(var(--border)) 0.5px, transparent 0.5px), linear-gradient(to bottom, hsl(var(--border)) 0.5px, transparent 0.5px)",
-          backgroundSize: "40px 40px",
+          backgroundSize: `${40 * zoom}px ${40 * zoom}px`,
           opacity: 0.5,
         }}
       ></div>

@@ -16,6 +16,8 @@ export enum Tool {
     Rectangle = "rectangle",
     Circle = "circle",
     Diamond = "diamond",
+    Move = "move",
+    Select = "select",
 }
 
 export type DrawingOptions = {
